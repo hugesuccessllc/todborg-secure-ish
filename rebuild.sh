@@ -4,11 +4,13 @@
 #   /Users/Shared/agent-vm/rebuild.sh
 # BOT comes from the environment, or you are asked for it.
 # BOT_EMAIL is built from the GitHub account ID unless you set it.
-# Every change to your own files asks first.
+# It asks all its questions before it changes anything. Any answer but y stops it.
+# It is safe to run again after a failed or interrupted build.
 set -euo pipefail
 
 VM_USER=agentvm
 VM_NAME=dev
+VM_DIR=/Users/$VM_USER/.lima/$VM_NAME
 SSH_HOST='[127.0.0.1]:60022'
 KNOWN_HOSTS="$HOME/.ssh/known_hosts"
 
@@ -19,7 +21,7 @@ die() {
 
 confirm() {
   local answer
-  printf '\nAre you sure? %s [y/N] ' "$1"
+  printf '\n%s Are you sure? [y/N] ' "$1"
   read -r answer || return 1
   [ "$answer" = y ] || [ "$answer" = Y ]
 }
@@ -29,7 +31,7 @@ vm() {
 }
 
 main() {
-  local dir names id
+  local dir id has_vm=0 has_key=0
 
   [ "$(id -u)" -ne 0 ] || die "run as yourself, not with sudo"
   LIMACTL=$(command -v limactl) || die "limactl not found"
@@ -54,40 +56,44 @@ main() {
   echo "Commits will use: $BOT <$BOT_EMAIL>"
   [[ $BOT_EMAIL =~ ^[A-Za-z0-9.+_-]+(\[bot\])?@[A-Za-z0-9.-]+$ ]] || die "bad email: $BOT_EMAIL"
 
-  if confirm "Update $dir with git pull."; then
-    git -C "$dir" pull --ff-only
-  fi
-  echo "Building from: $(git -C "$dir" log --oneline -1)"
+  # Ask every question before changing anything.
+  confirm "Updating $dir with git pull." || die "stopped, nothing changed"
 
-  names=$(vm list -q)
-  if printf '%s\n' "$names" | grep -qx "$VM_NAME"; then
-    confirm "Delete VM '$VM_NAME'. Everything in it that you have not pushed or fetched is lost." ||
-      die "nothing deleted"
-    vm delete -f "$VM_NAME"
+  # Test for the folder, so that a half-built VM counts.
+  if sudo -u "$VM_USER" test -e "$VM_DIR"; then
+    has_vm=1
+    confirm "Deleting VM '$VM_NAME', including anything in it you have not pushed or fetched." ||
+      die "stopped, nothing changed"
   fi
 
   if ssh-keygen -F "$SSH_HOST" -f "$KNOWN_HOSTS" >/dev/null 2>&1; then
-    if confirm "Remove the old host key for $SSH_HOST from $KNOWN_HOSTS."; then
-      ssh-keygen -R "$SSH_HOST" -f "$KNOWN_HOSTS"
-    else
-      echo "Kept. ssh lima-dev will refuse to connect to the new VM."
-    fi
+    has_key=1
+    confirm "Removing the host key for $SSH_HOST from $KNOWN_HOSTS." ||
+      die "stopped, nothing changed"
   fi
 
-  cat <<EOF
+  # A failed pull stops here, with the old VM still in place.
+  git -C "$dir" pull --ff-only
+  echo "Building from: $(git -C "$dir" log --oneline -1)"
 
-Delete the old VM's SSH key from GitHub now, before you upload the new one.
-Sign in as $BOT: https://github.com/settings/keys
-EOF
-  read -r -p "Press Enter to build the VM. "
+  if [ "$has_vm" = 1 ]; then
+    vm delete -f "$VM_NAME"
+    ! sudo -u "$VM_USER" test -e "$VM_DIR" || die "$VM_DIR is still there. Move it away, then run this again."
+  fi
+
+  if [ "$has_key" = 1 ]; then
+    ssh-keygen -R "$SSH_HOST" -f "$KNOWN_HOSTS"
+  fi
 
   vm start --tty=false --timeout=30m --name="$VM_NAME" \
     --set ".param.BOT=\"$BOT\" | .param.BOT_EMAIL=\"$BOT_EMAIL\"" \
-    ./dev.yaml
+    ./dev.yaml || die "the build failed. Run this script again to start over."
 
   cat <<EOF
 
-Built. Next: ssh lima-dev, then README.md steps 7 and 8.
+Built. Before README.md step 8, delete the old VM's SSH key from GitHub.
+Sign in as $BOT: https://github.com/settings/keys
+Next: ssh lima-dev, then steps 7 and 8.
 EOF
 }
 

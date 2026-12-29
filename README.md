@@ -270,7 +270,7 @@ Fetching and pushing start on the Mac and give the VM no access to your Mac, you
 
 ## Rebuild
 
-Push or fetch anything you want to keep, then run this on your Mac. It asks before it pulls, deletes the VM or edits `~/.ssh/known_hosts`.
+Push or fetch anything you want to keep, then run this on your Mac. It asks before it pulls, deletes the VM or edits `~/.ssh/known_hosts`, and any answer but `y` stops it with nothing changed. If a build fails or you interrupt it, run the script again.
 
 ```sh
 /Users/Shared/agent-vm/rebuild.sh
