@@ -42,6 +42,48 @@ provision:
     DNS=1.1.1.1 9.9.9.9
     Domains=~.
 
+# apt only sees packages that Ubuntu had published MIN_AGE_DAYS ago.
+- mode: data
+  path: /usr/local/sbin/snapshot-upgrade
+  permissions: "755"
+  content: |
+    #!/bin/bash
+    set -euo pipefail
+    MIN_AGE_DAYS=7
+    export DEBIAN_FRONTEND=noninteractive
+    . /etc/os-release
+    id=$(date -u -d "$MIN_AGE_DAYS days ago" +%Y%m%dT%H%M%SZ)
+    cat > /etc/apt/sources.list.d/ubuntu.sources <<EOF
+    Types: deb
+    URIs: https://snapshot.ubuntu.com/ubuntu/$id
+    Suites: $VERSION_CODENAME $VERSION_CODENAME-updates $VERSION_CODENAME-security
+    Components: main restricted universe multiverse
+    Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+    Snapshot: no
+    EOF
+    apt-get -o DPkg::Lock::Timeout=600 update --error-on=any
+    apt-get -o DPkg::Lock::Timeout=600 -y upgrade --with-new-pkgs
+
+- mode: data
+  path: /etc/systemd/system/snapshot-upgrade.service
+  content: |
+    [Unit]
+    Description=Upgrade from a delayed Ubuntu snapshot
+    Wants=network-online.target
+    After=network-online.target
+    [Service]
+    Type=oneshot
+    ExecStart=/usr/local/sbin/snapshot-upgrade
+
+- mode: data
+  path: /etc/systemd/system/snapshot-upgrade.timer
+  content: |
+    [Timer]
+    OnCalendar=daily
+    Persistent=true
+    [Install]
+    WantedBy=timers.target
+
 - mode: system
   script: |
     #!/bin/bash
@@ -49,7 +91,9 @@ provision:
     systemctl restart systemd-resolved
 
     export DEBIAN_FRONTEND=noninteractive
-    apt-get update
+    /usr/local/sbin/snapshot-upgrade
+    systemctl daemon-reload
+    systemctl enable --now snapshot-upgrade.timer
     apt-get install -y git gh build-essential curl
     # Libraries needed to compile Ruby
     apt-get install -y autoconf patch libssl-dev libyaml-dev libreadline-dev \

@@ -164,6 +164,8 @@ ssh lima-dev
 
 The first boot compiles Ruby 3.3.8 with rbenv, which takes several minutes.
 
+Ubuntu packages come from a [snapshot](https://snapshot.ubuntu.com/) that is 7 days old, to give time for a trojaned package to be noticed. The VM upgrades from a newer 7 day old snapshot at each boot and once a day. Security fixes are delayed by the same 7 days. To change the delay, edit `MIN_AGE_DAYS` in `dev.yaml`. The delay does not (yet!) cover Claude Code, rbenv, Ruby, gems or anything else installed outside `apt`.
+
 ## 7. Test the isolation
 
 Give the VM no credentials until these tests pass. On the Mac, find a LAN web page that loads, usually your router:
@@ -275,7 +277,7 @@ git -C /Users/Shared/agent-vm pull
 
 Delete the old VM's SSH key from GitHub. Sign in as the bot, go to Settings > SSH and GPG keys and click Delete next to the key. Do this before step 8 uploads the new key, so you cannot delete the wrong one.
 
-Repeat steps 6 to 8. The `agent` remotes on your Mac work again once each project is cloned in the new VM. The agent's memories are deleted with the VM. If you save any, read them before adding them to `CLAUDE.md`.
+Repeat steps 6 to 8 (Build, Test, and Sign in). The `agent` remotes on your Mac work again once each project is cloned in the new VM. The agent's memories are deleted with the VM. If you save any, read them before adding them to `CLAUDE.md`.
 
 ## If something goes wrong
 
