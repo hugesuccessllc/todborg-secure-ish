@@ -22,6 +22,7 @@ Your macOS account          macOS account "agentvm"        GitHub
 | `README.md` | This guide |
 | `dev.yaml` | Lima VM definition |
 | `agentvm.pf` | Mac-side firewall rules |
+| `rebuild.sh` | Deletes the VM and builds a new one |
 | `CLAUDE.md` | Rules copied into every new VM |
 
 This repo is public. Put no secrets or private addresses in it. Give the agent's account no write access to it.
@@ -70,7 +71,7 @@ cd /Users/Shared/agent-vm
 chmod -R u+w,go+rX,go-w . 
 ```
 
-If you are creating the repo, make that folder, put the four files in it and run `git init`. The VM build fails without `CLAUDE.md`. These rules are a starting point for it:
+If you are creating the repo, make that folder, put these files in it and run `git init`. The VM build fails without `CLAUDE.md`. These rules are a starting point for it:
 
 ```markdown
 - You are working in a disposable VM. Work on branches, never on main.
@@ -143,7 +144,9 @@ Set your two values:
 
 ```sh
 BOT='your-bot-username'
-BOT_EMAIL="12345+$BOT@users.noreply.github.com"
+BOT_ID=$(curl -fsS "https://api.github.com/users/$BOT" | sed -n 's/^ *"id": *\([0-9]*\),.*/\1/p')
+BOT_EMAIL="$BOT_ID+$BOT@users.noreply.github.com"
+echo "$BOT_EMAIL"    # must start with a number
 ```
 
 Define a helper that runs Lima as `agentvm`. Add it to `~/.zshrc` to keep it.
@@ -266,6 +269,14 @@ The agent can read anything you push to the VM and could send it anywhere. Push 
 Fetching and pushing start on the Mac and give the VM no access to your Mac, your keys or your GitHub account.
 
 ## Rebuild
+
+Push or fetch anything you want to keep, then run this on your Mac. It asks before it pulls, deletes the VM or edits `~/.ssh/known_hosts`.
+
+```sh
+/Users/Shared/agent-vm/rebuild.sh
+```
+
+When it finishes, do steps 7 and 8. To do the same by hand, follow the rest of this section.
 
 Push or fetch anything you want to keep, then delete the VM and update your copy of this repo:
 
