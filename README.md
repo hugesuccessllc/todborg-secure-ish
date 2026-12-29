@@ -169,8 +169,11 @@ The first boot compiles Ruby 3.3.8 with rbenv, which takes several minutes.
 Give the VM no credentials until these tests pass. On the Mac, find a LAN web page that loads, usually your router:
 
 ```sh
+route -n get default | grep gateway # shows <ROUTER-IP>
 curl -m5 -I http://<ROUTER-IP>      # should succeed
 ```
+
+Connect to the VM from your Mac with `ssh lima-dev` (see Step 6). It asks for the passphrase of `~/.ssh/lima_dev` if you set one. The commands you type in that session run in the VM, and `exit` returns you to the Mac host operating system.
 
 In the VM:
 
@@ -195,7 +198,7 @@ gh auth login
 1. Choose GitHub.com, then SSH.
 2. Upload `~/.ssh/id_ed25519.pub` when offered.
 3. Choose browser login.
-4. Enter the one-time code at <https://github.com/login/device> in the bot's browser profile.
+4. Enter the one-time code at <https://github.com/login/device> in the bot's browser profile (Don't try open the browser in the VM shell prompt.)
 
 Only enter a code your own terminal just showed you. On the first SSH connection to GitHub, compare the host fingerprint with [GitHub's published list](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints).
 
