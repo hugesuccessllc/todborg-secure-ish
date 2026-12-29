@@ -208,10 +208,10 @@ Then run `claude` and sign in through your Mac browser. On a consumer plan, chec
 
 On each project the agent will work on, as yourself:
 
-1. Add a ruleset for `main` that requires a pull request and blocks force pushes and deletion. Add yourself to the bypass list if you require approvals (you cannot approve your own PRs) or want to push local merges to `main`. Never add the bot.
-2. Give the bot no collaborator access. It works from a fork.
-3. Turn on Dependabot alerts, Dependabot security updates, CodeQL, and secret scanning with push protection. These are free for public repos.
-4. In Actions, never check out and run PR code from a `pull_request_target` workflow. Do not use self-hosted runners.
+1. Add a ruleset for `main` (Settings > Rules > Rulesets > New branch ruleset). Set enforcement to Active and target the default branch. Require a pull request with 1 approval, dismiss stale approvals when new commits are pushed, restrict deletions and block force pushes. Add Repository admin to the bypass list so you can merge your own PRs, which you cannot approve, and push local merges. Never give the bot that role.
+2. Give the bot no collaborator access. It works from its own fork (check Settings > Collaborators and teams; for an organization repo, also keep the bot out of the organization).
+3. Turn on Dependabot alerts, Dependabot security updates, CodeQL, and secret scanning with push protection (Settings > Advanced Security). These are free for public repos.
+4. In Actions, never check out and run PR code from a `pull_request_target` workflow. Do not use self-hosted runners (workflows are in `.github/workflows/`, runners in Settings > Actions > Runners).
 
 Rulesets are free for public repos. Private repos need a paid plan.
 
