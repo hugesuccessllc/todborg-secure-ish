@@ -66,7 +66,8 @@ Do not make `agentvm` an admin. The `chmod` stops other local users, including `
 ```sh
 git clone https://github.com/<YOU>/<THIS-REPO> /Users/Shared/agent-vm
 cd /Users/Shared/agent-vm
-chmod -R u+w,go+rX,go-w .
+# Recursively let me write, everyone read but not write, retain executability
+chmod -R u+w,go+rX,go-w . 
 ```
 
 If you are creating the repo, make that folder, put the four files in it and run `git init`. The VM build fails without `CLAUDE.md`. These rules are a starting point for it:
@@ -93,7 +94,7 @@ printf '%s\n' 'anchor "agentvm"' \
 sudo pfctl -nf /etc/pf.conf        # syntax check only
 sudo pfctl -f /etc/pf.conf
 sudo pfctl -E
-sudo pfctl -a agentvm -sr          # should list three rules
+sudo pfctl -a agentvm -sr          # should list six rules
 ```
 
 Run the `printf` command only once. Then load the rules at boot:
@@ -142,7 +143,7 @@ Set your two values:
 
 ```sh
 BOT='your-bot-username'
-BOT_EMAIL='12345+your-bot-username@users.noreply.github.com'
+BOT_EMAIL="12345+$BOT@users.noreply.github.com"
 ```
 
 Define a helper that runs Lima as `agentvm`. Add it to `~/.zshrc` to keep it.
