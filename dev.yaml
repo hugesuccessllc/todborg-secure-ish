@@ -1,0 +1,70 @@
+# Lima dev VM for running a coding agent under its own GitHub account. Needs Lima 2.3+ on macOS.
+# Lives in a PUBLIC repo next to CLAUDE.md: no secrets here.
+# The VM has root inside. The network firewall is on the Mac: see agentvm.pf.
+#
+# Set BOT and BOT_EMAIL at build time: see README.md.
+
+minimumLimaVersion: "2.3.0"
+base: template:_images/ubuntu
+vmType: vz
+
+# No access to the Mac's files. No container runtime.
+mounts: []
+containerd:
+  system: false
+  user: false
+
+ssh:
+  localPort: 60022        # Lima listens on the Mac's 127.0.0.1 only
+  forwardAgent: false
+  loadDotSSHPubKeys: true  # the dedicated user's ~/.ssh holds only your public key
+
+# User-mode networking only (no "networks:" section, so no LAN-visible VM).
+networkOpts:
+  hostLoopback: false     # guest cannot reach services on the Mac's loopback
+hostResolver:
+  enabled: false
+
+param:
+  BOT: ""         # the agent's GitHub username
+  BOT_EMAIL: ""   # its GitHub noreply address
+
+provision:
+- mode: data
+  path: "{{.Home}}/.claude/CLAUDE.md"
+  owner: "{{.User}}"
+  file: ./CLAUDE.md
+
+- mode: data
+  path: /etc/systemd/resolved.conf.d/public-dns.conf
+  content: |
+    [Resolve]
+    DNS=1.1.1.1 9.9.9.9
+    Domains=~.
+
+- mode: system
+  script: |
+    #!/bin/bash
+    set -eux
+    systemctl restart systemd-resolved
+
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get install -y git gh build-essential curl
+    chown -R {{.User}} {{.Home}}/.claude
+
+- mode: user
+  script: |
+    #!/bin/bash
+    set -eux
+    : "${PARAM_BOT:?set .param.BOT}" "${PARAM_BOT_EMAIL:?set .param.BOT_EMAIL}"
+    git config --global user.name "{{.Param.BOT}}"
+    git config --global user.email "{{.Param.BOT_EMAIL}}"
+
+    # A new key for each new VM. It never leaves the VM.
+    mkdir -p -m 700 ~/.ssh
+    test -f ~/.ssh/id_ed25519 ||
+      ssh-keygen -t ed25519 -N "" -C "{{.Param.BOT}}@lima-dev" -f ~/.ssh/id_ed25519
+
+    test -x ~/.local/bin/claude ||
+      curl -fsSL https://claude.ai/install.sh | bash
