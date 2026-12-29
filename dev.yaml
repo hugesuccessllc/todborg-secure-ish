@@ -51,6 +51,9 @@ provision:
     export DEBIAN_FRONTEND=noninteractive
     apt-get update
     apt-get install -y git gh build-essential curl
+    # Libraries needed to compile Ruby
+    apt-get install -y autoconf patch libssl-dev libyaml-dev libreadline-dev \
+      zlib1g-dev libgmp-dev libffi-dev libgdbm-dev libncurses-dev
     chown -R {{.User}} {{.Home}}/.claude
 
 - mode: user
@@ -68,3 +71,13 @@ provision:
 
     test -x ~/.local/bin/claude ||
       curl -fsSL https://claude.ai/install.sh | bash
+
+    # rbenv and ruby-build from git. Compiling Ruby takes several minutes.
+    test -d ~/.rbenv ||
+      git clone https://github.com/rbenv/rbenv.git ~/.rbenv
+    test -d ~/.rbenv/plugins/ruby-build ||
+      git clone https://github.com/rbenv/ruby-build.git ~/.rbenv/plugins/ruby-build
+    grep -q '\.rbenv/shims' ~/.profile ||
+      echo 'export PATH="$HOME/.rbenv/shims:$HOME/.rbenv/bin:$PATH"' >> ~/.profile
+    ~/.rbenv/bin/rbenv install --skip-existing 3.3.8
+    ~/.rbenv/bin/rbenv global 3.3.8
