@@ -265,14 +265,17 @@ Fetching and pushing start on the Mac and give the VM no access to your Mac, you
 
 ## Rebuild
 
-Push or fetch anything you want to keep, then delete the VM:
+Push or fetch anything you want to keep, then delete the VM and update your copy of this repo:
 
 ```sh
 vm delete -f dev
 ssh-keygen -R '[127.0.0.1]:60022'
+git -C /Users/Shared/agent-vm pull
 ```
 
-Repeat steps 6 to 8, and delete the old SSH key from the bot's GitHub account. The `agent` remotes on your Mac work again once each project is cloned in the new VM. The agent's memories are deleted with the VM. If you save any, read them before adding them to `CLAUDE.md`.
+Delete the old VM's SSH key from GitHub. Sign in as the bot, go to Settings > SSH and GPG keys and click Delete next to the key. Do this before step 8 uploads the new key, so you cannot delete the wrong one.
+
+Repeat steps 6 to 8. The `agent` remotes on your Mac work again once each project is cloned in the new VM. The agent's memories are deleted with the VM. If you save any, read them before adding them to `CLAUDE.md`.
 
 ## If something goes wrong
 
