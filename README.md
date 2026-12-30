@@ -272,7 +272,7 @@ Fetching and pushing start on the Mac and give the VM no access to your Mac, you
 
 ## Sharing secrets with the agent
 
-Do not paste secrets into the chat. Copy the secret text from your password manager, in any format, and send it from the Mac:
+Do not paste secrets into the chat. Copy the secret text from your password manager and send it from the Mac. It needs at least one `KEY=value` line, and other lines are ignored:
 
 ```sh
 pbpaste | /Users/Shared/agent-vm/send-secret.sh buzzsprout-test

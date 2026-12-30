@@ -18,9 +18,16 @@ The operator decides what the agent gets, including production credentials when 
 
 ## Bundle format
 
-A bundle is one file of free text. Paste whatever you have for a service, such as a token, an ID, a username and a note about what each is. The agent works out how to use it. There is no required syntax.
+A bundle is one file of text. The lines that programs read are `KEY=value` lines, where `KEY` is upper case letters, digits and `_`. Every other line is ignored, so you can paste descriptive text around the values:
 
-The agent cannot read the file to find out, because reading it puts the secret in the transcript. Tell the agent the layout in chat without the values, for example "line 2 is the API token and line 3 is the podcast ID", or put labels in the text and say so. The agent then writes a script that extracts the parts and uses them without printing them. If the agent does need to look at a file, it asks first.
+```
+Buzzsprout test podcast, created 2026-12-30 under a separate account.
+BUZZSPROUT_PODCAST_ID=1234567
+BUZZSPROUT_API_TOKEN=...
+Rotate after the spike in issue 1.
+```
+
+The format exists so that the agent can write a script that reads a value by key and uses it without ever displaying the file. Without it, the agent would have to read the file to learn its layout, and that puts the secret in the transcript. The agent learns the key names from your chat, and the script never prints the values. If the agent does need to look at a file, it asks first.
 
 A bundle name uses letters, digits, `.`, `_` and `-`. Examples are `buzzsprout-test` and `github-readonly`.
 
@@ -32,7 +39,7 @@ Copy the bundle from your password manager, then run this on your Mac, from the 
 pbpaste | /Users/Shared/agent-vm/send-secret.sh buzzsprout-test
 ```
 
-Without a pipe, the script asks you to paste the bundle and press Ctrl-D. Nothing is echoed. The script reads the bundle from stdin, so it never appears in the process list or in your shell history. On success it prints the bundle name, the byte count and the line count, and never the contents.
+Without a pipe, the script asks you to paste the bundle and press Ctrl-D. Nothing is echoed. The script reads the bundle from stdin, so it never appears in the process list or in your shell history. It refuses to send anything with no `KEY=value` line. On success it prints the bundle name and the key names, and never the values.
 
 The bundle is written over SSH to `~/.config/agent-secrets/NAME` in the VM, in a directory with mode 700 and a file with mode 600. Sending a bundle with an existing name replaces it. To use another SSH host name, set `AGENT_HOST`.
 
