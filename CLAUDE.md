@@ -1,6 +1,7 @@
 ## Tooling
 
 - Prefer reusable, repeatable tools over throwaway scripts.
+- Tests are always required. Write rspec tests for every script or tool you add or change, and run them before you commit.
 - Unless told otherwise, write Ruby or shell.
 - Ruby: target 3.3.8, nothing newer (e.g. no `it`). Prefer stdlib.
 - Shell: prefer bash with `#!/bin/bash`. It must run under bash 3.2 (macOS) and bash 5.x (Ubuntu), so no `declare -A`, `mapfile` or `${var,,}`.

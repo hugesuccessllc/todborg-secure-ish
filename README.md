@@ -24,6 +24,7 @@ Your macOS account          macOS account "agentvm"        GitHub
 | `agentvm.pf` | Mac-side firewall rules |
 | `rebuild.sh` | Deletes the VM and builds a new one |
 | `send-secret.sh` | Sends a secret bundle from the Mac to the VM |
+| `spec/` | rspec tests for the scripts. Run `rspec spec` |
 | `secret-sharing.md` | How to give the agent secrets safely |
 | `CLAUDE.md` | Rules copied into every new VM |
 
