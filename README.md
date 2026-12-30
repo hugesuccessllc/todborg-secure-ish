@@ -278,7 +278,7 @@ Do not paste secrets into the chat. Copy a bundle of `KEY=value` lines from your
 pbpaste | /Users/Shared/agent-vm/send-secret.sh buzzsprout-test
 ```
 
-It lands in `~/.config/agent-secrets/buzzsprout-test` in the VM with mode 600. Anything in the VM is readable by the agent, so send only revocable credentials for test accounts and keep passwords on the Mac. A rebuild deletes the bundles, so send them again. [secret-sharing.md](secret-sharing.md) has the format, the rules for the agent and rotation.
+It lands in `~/.config/agent-secrets/buzzsprout-test` in the VM with mode 600. This is harm reduction and not secrecy. The agent and any code it runs can read the bundle, and a prompt injection can make the agent leak it. Send only revocable credentials for test accounts and keep passwords on the Mac. A rebuild deletes the bundles, so send them again. [secret-sharing.md](secret-sharing.md) has the format, the rules for the agent and rotation.
 
 ## Rebuild
 

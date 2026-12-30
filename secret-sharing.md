@@ -2,6 +2,12 @@
 
 The agent needs some secrets to do its work, such as an API token for a test service. This page describes how to get them into the VM without typing them into a chat.
 
+## What this does and does not do
+
+This is harm reduction. It does not keep the secret from the agent. Once a bundle is in the VM, the agent can read it, and so can any code the agent runs. A prompt injection can make the agent print or send it. File permissions only keep out other accounts and are not a security boundary against the agent.
+
+What it does do is keep the secret out of your chat, the command arguments and your shell history when you send it. The secret reaches Anthropic only if the agent reads it into the transcript, for example by printing it or including it in an error message. The rule against printing the files lowers that risk and does not remove it.
+
 ## What the agent can see
 
 The agent has root in the VM and open internet access. Any file in the VM can be read and sent anywhere by the agent or by code it runs. Anything the agent prints lands in the chat transcript and goes to Anthropic. File permissions do not hide a file from the agent, because it runs as the same user.
