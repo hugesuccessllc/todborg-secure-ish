@@ -272,13 +272,13 @@ Fetching and pushing start on the Mac and give the VM no access to your Mac, you
 
 ## Sharing secrets with the agent
 
-Do not paste secrets into the chat. Copy a bundle of `KEY=value` lines from your password manager and send it from the Mac:
+Do not paste secrets into the chat. Copy the secret text from your password manager, in any format, and send it from the Mac:
 
 ```sh
 pbpaste | /Users/Shared/agent-vm/send-secret.sh buzzsprout-test
 ```
 
-It lands in `~/.config/agent-secrets/buzzsprout-test` in the VM with mode 600. This is harm reduction and not secrecy. The agent and any code it runs can read the bundle, and a prompt injection can make the agent leak it. Send only revocable credentials for test accounts and keep passwords on the Mac. A rebuild deletes the bundles, so send them again. [secret-sharing.md](secret-sharing.md) has the format, the rules for the agent and rotation.
+It lands in `~/.config/agent-secrets/buzzsprout-test` in the VM with mode 600. This is harm reduction and not secrecy. The agent and any code it runs can read the bundle, and a prompt injection can make the agent leak it. You decide what to send. Credentials that you can revoke, that reach only what the job needs and that you rotate afterward limit the damage. A rebuild deletes the bundles, so send them again. [secret-sharing.md](secret-sharing.md) has the rules for the agent and rotation, which is the operator's job.
 
 ## Rebuild
 

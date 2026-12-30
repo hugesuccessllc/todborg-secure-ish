@@ -1,6 +1,6 @@
 # Sharing secrets with the agent
 
-The agent needs some secrets to do its work, such as an API token for a test service. This page describes how to get them into the VM without typing them into a chat.
+The agent sometimes needs a secret to do its work, such as an API token. This page describes how to get one into the VM without typing it into a chat.
 
 ## What this does and does not do
 
@@ -12,30 +12,15 @@ What it does do is keep the secret out of your chat, the command arguments and y
 
 The agent has root in the VM and open internet access. Any file in the VM can be read and sent anywhere by the agent or by code it runs. Anything the agent prints lands in the chat transcript and goes to Anthropic. File permissions do not hide a file from the agent, because it runs as the same user.
 
-The control is therefore the size of the secret. Give the agent only credentials you can revoke and that reach only what the task needs. Create a separate test account or a restricted token. Do not give it passwords for accounts that hold billing, other projects or the ability to mint new tokens.
+## Deciding what to send
 
-## What not to share
-
-Keep these in your password manager and never send them to the VM:
-
-- Account passwords and recovery codes.
-- Tokens that reach production data.
-- Anything the task can be done without.
-
-## Source of truth
-
-The VM can disappear at any moment (see "Rebuild" in the README). Your password manager on the Mac is the only copy that counts. The copy in the VM is disposable.
+The operator decides what the agent gets, including production credentials when the job needs them. The things that limit the damage if a secret leaks are credentials that you can revoke, that reach only what the job needs, and that you rotate when the job ends. Keep the original in your password manager, because the VM can disappear at any moment (see "Rebuild" in the README) and the copy in the VM is disposable.
 
 ## Bundle format
 
-One bundle is one file and holds everything a task needs from one service. The file is free text, and the lines that programs read are `KEY=value` lines. Lines that do not match `^[A-Z][A-Z0-9_]*=` are ignored, so you can paste a note with context around the values:
+A bundle is one file of free text. Paste whatever you have for a service, such as a token, an ID, a username and a note about what each is. The agent works out how to use it. There is no required syntax.
 
-```
-Buzzsprout test podcast, created 2026-12-30 under a separate account.
-BUZZSPROUT_PODCAST_ID=1234567
-BUZZSPROUT_API_TOKEN=...
-Rotate after the spike in issue 1.
-```
+The agent cannot read the file to find out, because reading it puts the secret in the transcript. Tell the agent the layout in chat without the values, for example "line 2 is the API token and line 3 is the podcast ID", or put labels in the text and say so. The agent then writes a script that extracts the parts and uses them without printing them. If the agent does need to look at a file, it asks first.
 
 A bundle name uses letters, digits, `.`, `_` and `-`. Examples are `buzzsprout-test` and `github-readonly`.
 
@@ -47,7 +32,7 @@ Copy the bundle from your password manager, then run this on your Mac, from the 
 pbpaste | /Users/Shared/agent-vm/send-secret.sh buzzsprout-test
 ```
 
-Without a pipe, the script asks you to paste the bundle and press Ctrl-D. Nothing is echoed. The script reads the bundle from stdin, so it never appears in the process list or in your shell history. It refuses to send anything with no `KEY=value` line. On success it prints the bundle name and the key names, and never the values.
+Without a pipe, the script asks you to paste the bundle and press Ctrl-D. Nothing is echoed. The script reads the bundle from stdin, so it never appears in the process list or in your shell history. On success it prints the bundle name, the byte count and the line count, and never the contents.
 
 The bundle is written over SSH to `~/.config/agent-secrets/NAME` in the VM, in a directory with mode 700 and a file with mode 600. Sending a bundle with an existing name replaces it. To use another SSH host name, set `AGENT_HOST`.
 
@@ -55,25 +40,15 @@ After a rebuild the VM has no bundles. Send them again with the same command.
 
 ## Using a bundle in a script
 
-Read the file inside the script and keep the values out of the environment of other programs. Ruby example:
-
-```ruby
-path = File.join(Dir.home, ".config", "agent-secrets", "buzzsprout-test")
-secrets = File.readlines(path, chomp: true)
-              .filter_map { |line| line.match(/\A([A-Z][A-Z0-9_]*)=(.*)\z/)&.captures }
-              .to_h
-token = secrets.fetch("BUZZSPROUT_API_TOKEN")
-```
-
-Scripts must never print the values, log request headers or include them in error messages.
+Read the file inside the script and keep the values out of the environment of other programs. Scripts must never print the values, log request headers or include them in error messages.
 
 ## Rules for the agent
 
-- Never `cat`, print, log or paste the contents of files under `~/.config/agent-secrets`.
+- Never `cat`, print, log or paste the contents of files under `~/.config/agent-secrets`, unless the operator has said to.
 - Check that a bundle exists with `test -s`, and list names with `ls`.
 - Never put secret values in code, commits, issues, pull requests or chat.
-- Tell the human when a secret looks like it was exposed, so they can rotate it.
+- Tell the operator when a secret looks like it was exposed.
 
 ## Rotation
 
-Rotate a secret when the task ends, when it appears anywhere it should not, or when you rebuild the VM after something went wrong. Revoke the old value at the service first, then update your password manager, then send the new bundle.
+Rotation is the operator's job. The agent does not rotate secrets or use one secret to change another. Rotate when the job ends, when a secret appears anywhere it should not, or after a rebuild that followed something going wrong. Revoke the old value at the service first, then update your password manager, then send the new bundle.

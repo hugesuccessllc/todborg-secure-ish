@@ -2,6 +2,7 @@
 # Send one secret bundle from the Mac to the VM without it passing through the agent's chat.
 # Usage: pbpaste | ./send-secret.sh NAME
 #        ./send-secret.sh NAME        (paste the bundle, then press Ctrl-D)
+# The bundle is free text and is stored as-is. Only a count of bytes and lines is printed.
 # The bundle is stored as ~/.config/agent-secrets/NAME in the VM, mode 600.
 # An existing file with that name is replaced.
 # AGENT_HOST sets the SSH host. The default is lima-dev.
@@ -27,12 +28,8 @@ fi
 DATA=$(cat)
 [ -z "$DATA" ] && die "nothing on stdin, nothing sent"
 
-# Show key names only, never values.
-KEYS=$(printf '%s\n' "$DATA" | sed -n 's/^\([A-Z][A-Z0-9_]*\)=.*/\1/p' | tr '\n' ' ')
-[ -n "$KEYS" ] || die "no KEY=value lines found, nothing sent (see secret-sharing.md for the format)"
-
 # NAME is validated above, so it is safe inside the remote command.
 printf '%s\n' "$DATA" | ssh "$HOST" \
   "umask 077 && mkdir -p -m 700 ~/.config/agent-secrets && cat > ~/.config/agent-secrets/.$NAME.tmp && mv ~/.config/agent-secrets/.$NAME.tmp ~/.config/agent-secrets/$NAME"
 
-echo "Sent '$NAME' to $HOST:~/.config/agent-secrets/$NAME. Keys: $KEYS" >&2
+echo "Sent '$NAME' to $HOST:~/.config/agent-secrets/$NAME ($(printf '%s\n' "$DATA" | wc -c | tr -d ' ') bytes, $(printf '%s\n' "$DATA" | wc -l | tr -d ' ') lines)" >&2
