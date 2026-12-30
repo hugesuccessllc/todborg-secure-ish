@@ -39,6 +39,15 @@ Copy the bundle from your password manager, then run this on your Mac, from the 
 pbpaste | /Users/Shared/agent-vm/send-secret.sh buzzsprout-test
 ```
 
+
+`buzzsprout-test` is a label you choose. It becomes the file name in the VM, so use something that tells you what the bundle is for. `KEY` in `KEY=value` is a placeholder for any name you pick. For example, if the clipboard holds the single line `API=dead-beef-123456`, this works as is:
+
+```sh
+pbpaste | /Users/Shared/agent-vm/send-secret.sh BuzzsproutAPI
+```
+
+The VM then has `~/.config/agent-secrets/BuzzsproutAPI`, and the agent is told to read the key `API`. Keys must be upper case letters, digits and `_`, and start with a letter, so `API` is valid and `api` is not.
+
 Without a pipe, the script asks you to paste the bundle and press Ctrl-D. Nothing is echoed. The script reads the bundle from stdin, so it never appears in the process list or in your shell history. It refuses to send anything with no `KEY=value` line. On success it prints the bundle name and the key names, and never the values.
 
 The bundle is written over SSH to `~/.config/agent-secrets/NAME` in the VM, in a directory with mode 700 and a file with mode 600. Sending a bundle with an existing name replaces it. To use another SSH host name, set `AGENT_HOST`.

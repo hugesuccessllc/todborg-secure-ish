@@ -54,6 +54,7 @@ RSpec.describe 'send-secret.sh' do
       _out, err, status = run_script(input: bundle)
       expect(status.exitstatus).to eq 1
       expect(err).to include('usage')
+      expect(err).to include('example')
       expect(ssh_called?).to be false
     end
 
@@ -79,6 +80,21 @@ RSpec.describe 'send-secret.sh' do
       end
     end
   end
+
+describe 'the documented example' do
+  it 'accepts a single API=value line and a mixed-case name' do
+    _out, err, status = run_script('BuzzsproutAPI', input: "API=dead-beef-123456\n")
+    expect(status).to be_success
+    expect(err).to include("Sent 'BuzzsproutAPI'")
+    expect(err).to include('Keys: API')
+    expect(ssh_argv.last).to include('~/.config/agent-secrets/BuzzsproutAPI')
+  end
+
+  it 'rejects a lower case key' do
+    _out, _err, status = run_script('t', input: "api=dead-beef\n")
+    expect(status).not_to be_success
+  end
+end
 
   describe 'input checks' do
     it 'refuses empty stdin' do

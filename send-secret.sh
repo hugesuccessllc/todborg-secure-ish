@@ -2,6 +2,16 @@
 # Send one secret bundle from the Mac to the VM without it passing through the agent's chat.
 # Usage: pbpaste | ./send-secret.sh NAME
 #        ./send-secret.sh NAME        (paste the bundle, then press Ctrl-D)
+# NAME is a label you choose for the bundle. It becomes the file name in the VM.
+# KEY is a placeholder. A key is any name made of upper case letters, digits and "_", starting with a letter.
+# Example: the clipboard holds these lines:
+#   Buzzsprout test account
+#   BUZZSPROUT_PODCAST_ID=1234567
+#   BUZZSPROUT_API_TOKEN=dead-beef-123456
+# and you run:
+#   pbpaste | ./send-secret.sh buzzsprout-test
+# The VM then has ~/.config/agent-secrets/buzzsprout-test with all four lines.
+# Lines that are not KEY=value (here the first) are kept and ignored by readers.
 # The bundle is text with at least one KEY=value line. Other lines are kept and ignored by readers.
 # The bundle is stored as ~/.config/agent-secrets/NAME in the VM, mode 600.
 # An existing file with that name is replaced.
@@ -16,7 +26,7 @@ die() {
   exit 1
 }
 
-[ $# -eq 1 ] || die "usage: pbpaste | $0 NAME"
+[ $# -eq 1 ] || die "usage: pbpaste | $0 NAME   (example: pbpaste | $0 buzzsprout-test, with a line like API_TOKEN=abc123 on the clipboard)"
 NAME=$1
 [[ $NAME =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || die "NAME may use letters, digits, '.', '_' and '-', and must start with a letter or digit"
 
