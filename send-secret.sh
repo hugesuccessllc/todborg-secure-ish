@@ -10,7 +10,7 @@
 #   BUZZSPROUT_API_TOKEN=dead-beef-123456
 # and you run:
 #   pbpaste | ./send-secret.sh buzzsprout-test
-# The VM then has ~/.config/agent-secrets/buzzsprout-test with all four lines.
+# The VM then has ~/.config/agent-secrets/buzzsprout-test with all three lines.
 # Lines that are not KEY=value (here the first) are kept and ignored by readers.
 # The bundle is text with at least one KEY=value line. Other lines are kept and ignored by readers.
 # The bundle is stored as ~/.config/agent-secrets/NAME in the VM, mode 600.
