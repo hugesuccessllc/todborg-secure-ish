@@ -29,7 +29,7 @@ DATA=$(cat)
 [ -z "$DATA" ] && die "nothing on stdin, nothing sent"
 
 # Show key names only, never values.
-KEYS=$(printf '%s\n' "$DATA" | sed -n 's/^\([A-Z][A-Z0-9_]*\)=.*//p' | tr '\n' ' ')
+KEYS=$(printf '%s\n' "$DATA" | sed -n 's/^\([A-Z][A-Z0-9_]*\)=.*/\1/p' | tr '\n' ' ')
 [ -n "$KEYS" ] || die "no KEY=value lines found, nothing sent (see secret-sharing.md for the format)"
 
 # NAME is validated above, so it is safe inside the remote command.
