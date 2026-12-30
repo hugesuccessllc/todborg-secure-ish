@@ -23,6 +23,9 @@ Your macOS account          macOS account "agentvm"        GitHub
 | `dev.yaml` | Lima VM definition |
 | `agentvm.pf` | Mac-side firewall rules |
 | `rebuild.sh` | Deletes the VM and builds a new one |
+| `send-secret.sh` | Sends a secret bundle from the Mac to the VM |
+| `spec/` | rspec tests for the scripts. Run `bundle install && bundle exec rspec spec` |
+| `secret-sharing.md` | How to give the agent secrets safely |
 | `CLAUDE.md` | Rules copied into every new VM |
 
 This repo is public. Put no secrets or private addresses in it. Give the agent's account no write access to it.
@@ -268,6 +271,16 @@ The agent can read anything you push to the VM and could send it anywhere. Push 
 
 Fetching and pushing start on the Mac and give the VM no access to your Mac, your keys or your GitHub account.
 
+## Sharing secrets with the agent
+
+Do not paste secrets into the chat. Copy the secret text from your password manager and send it from the Mac. It needs at least one `KEY=value` line, and other lines are ignored:
+
+```sh
+pbpaste | /Users/Shared/agent-vm/send-secret.sh buzzsprout-test
+```
+
+It lands in `~/.config/agent-secrets/buzzsprout-test` in the VM with mode 600. This is harm reduction and not secrecy. The agent and any code it runs can read the bundle, and a prompt injection can make the agent leak it. You decide what to send. Credentials that you can revoke, that reach only what the job needs and that you rotate afterward limit the damage. A rebuild deletes the bundles, so send them again. [secret-sharing.md](secret-sharing.md) has the rules for the agent and rotation, which is the operator's job.
+
 ## Rebuild
 
 Push or fetch anything you want to keep, then run this on your Mac. It asks before it pulls, deletes the VM or edits `~/.ssh/known_hosts`, and any answer but `y` stops it with nothing changed. If a build fails or you interrupt it, run the script again.
@@ -276,7 +289,7 @@ Push or fetch anything you want to keep, then run this on your Mac. It asks befo
 /Users/Shared/agent-vm/rebuild.sh
 ```
 
-When it finishes, do steps 7 and 8. To do the same by hand, follow the rest of this section.
+When it finishes, do steps 7 and 8, then [send your secret bundles](#sharing-secrets-with-the-agent) again. To do the same by hand, follow the rest of this section.
 
 Push or fetch anything you want to keep, then delete the VM and update your copy of this repo:
 
